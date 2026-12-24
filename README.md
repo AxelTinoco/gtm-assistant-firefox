@@ -81,9 +81,35 @@ Report bugs or request features via [Issues](https://github.com/AxelTinoco/tag-a
 - [ ] Chrome/Edge support
 - [ ] Publish on AMO (addons.mozilla.org)
 - [ ] Advanced hit filters
-- [ ] Export hits to JSON/CSV
+- [x] Export network hits to JSON
+- [ ] Export hits to CSV
 - [ ] GTM "preview" mode
 
 ## License
 
 [MIT](./LICENSE) © 2026 Axel Tinoco
+
+## Local MCP server
+
+In the popup or sidebar, open **Network** and click **Export JSON**. Enable **Keep data on reload** before navigating to include earlier requests in the same tab. Each file is a snapshot, so successive exports may overlap. The export includes request timestamps, types, tag IDs and event names. Review names before sharing, since sites can include sensitive values. URLs, session IDs, client IDs and dataLayer payloads are omitted.
+
+Run `pnpm install` in this repository. Configure a local stdio client with absolute paths, replacing both paths below. Use a dedicated folder for the captures you want the client to access. Keep the original filenames.
+
+```json
+{
+  "mcpServers": {
+    "tag-assistant": {
+      "command": "node",
+      "args": ["/path/to/repo/scripts/mcp/server.cjs", "/path/to/captures"]
+    }
+  }
+}
+```
+
+- `list_captures` lists matching files newest first.
+- `get_history` returns individual requests. Both list tools accept `offset` and `limit` (default 50, maximum 200).
+- `get_metrics` counts requests by type, tag and event. Counts describe observed requests and do not confirm delivery or unique conversions.
+
+History and metrics default to the newest file. Both accept `file`, `type`, `tagId`, `eventName`, `from` (inclusive) and `to` (exclusive) in Unix milliseconds for time filters. For example, ask your client to use `get_metrics` with `{"type":"GA4 Hit","eventName":"purchase"}`.
+
+Run `node --test scripts/mcp/server.test.cjs` to test the stdio integration.
