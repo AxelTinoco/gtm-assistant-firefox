@@ -82,6 +82,34 @@ function initUI() {
     });
   });
 
+  document.getElementById('exportHitsBtn').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+      const data = await browser.runtime.sendMessage({ type: 'GET_ALL_DATA', tabId: tab.id });
+      const hits = [...(data?.gtmHits || []), ...(data?.ga4Hits || [])]
+        .sort((a, b) => a.timestamp - b.timestamp)
+        .map(({ timestamp, type, id, measurementId, eventName }) => ({
+          timestamp,
+          type,
+          tagId: id || measurementId,
+          eventName,
+        }));
+      const exportedAt = Date.now();
+      const json = JSON.stringify({ version: 1, exportedAt, hits });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      link.download = 'tag-assistant-' + exportedAt + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    } catch {
+      button.textContent = 'Retry export';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   // Clear buttons
   document.getElementById('clearNetworkBtn').addEventListener('click', () => {
     if (currentTabId) {
