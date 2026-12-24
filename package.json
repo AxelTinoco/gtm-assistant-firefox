@@ -70,5 +70,10 @@
       "CODE_OF_CONDUCT.md",
       ".github"
     ]
+  },
+  "pnpm": {
+    "overrides": {
+      "@modelcontextprotocol/sdk>@hono/node-server": "^1.19.9"
+    }
   }
 }
